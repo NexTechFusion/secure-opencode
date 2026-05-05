@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_DIR="${1:-$PWD}"
+SECURE_CONFIG="/root/secure-opencode/opencode.secure.json"
+TMP_HOME="$(mktemp -d)"
+trap 'rm -rf "$TMP_HOME"' EXIT
+
+mkdir -p "$TMP_HOME/.config/opencode/plugins" "$TMP_HOME/.config/opencode/agents"
+cp "$SECURE_CONFIG" "$TMP_HOME/.config/opencode/opencode.json"
+cp "/root/secure-opencode/plugins/security-guard.js" "$TMP_HOME/.config/opencode/plugins/security-guard.js"
+cp "/root/secure-opencode/agents/research.md" "$TMP_HOME/.config/opencode/agents/research.md"
+
+exec env -i \
+  HOME="$TMP_HOME" \
+  PATH="$PATH" \
+  TERM="${TERM:-xterm-256color}" \
+  LANG="${LANG:-C.UTF-8}" \
+  LC_ALL="${LC_ALL:-C.UTF-8}" \
+  OPENAI_API_KEY="${OPENAI_API_KEY:-}" \
+  ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
+  GEMINI_API_KEY="${GEMINI_API_KEY:-}" \
+  opencode "$PROJECT_DIR"
