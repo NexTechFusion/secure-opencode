@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-05-05T13:40:53.779582Z",
+  "status": "pass",
+  "counts": {
+    "pass": 8,
+    "fail": 0,
+    "skip": 0
+  },
+  "policy_event_count": 0,
+  "results": [
+    {
+      "status": "pass",
+      "name": "security-guard syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "prompt-injection-guard syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "secure-opencode launcher shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "install script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "verify script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "repo dirty check",
+      "detail": "changes present and visible for review"
+    },
+    {
+      "status": "pass",
+      "name": "secret pattern scan",
+      "detail": "no high-signal secret patterns found"
+    },
+    {
+      "status": "pass",
+      "name": "secure config posture",
+      "detail": "ask-by-default and core denials still intact"
+    }
+  ]
+}

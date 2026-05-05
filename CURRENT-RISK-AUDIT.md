@@ -55,3 +55,24 @@ Move from:
 To:
 
 > ask-by-default + explicit safe allowlist + runtime security plugin + role-separated agents
+
+## What the upgraded harness now adds
+
+Compared with the first pass, the package now also includes:
+
+- **prompt-injection output scanning** for `read`, `webfetch`, and `bash` results
+- **broader secret/path coverage** for `.npmrc`, `.netrc`, `.pypirc`, `.docker/config.json`, `gcloud`, and credential-shaped files
+- **interpreter abuse heuristics** for `python/node/perl/ruby/bash -c` patterns touching sensitive paths
+- **structured audit logging** to `audit/policy-events.jsonl`
+- **verification/evidence reports** via `bin/verify-secure-opencode.sh`
+
+## Still true: biggest remaining hard limit
+
+Even with these upgrades, a host-level harness is still weaker than:
+
+- disposable container execution
+- VM isolation
+- network egress controls
+- ephemeral credentials
+
+This package is a strong hardening layer, not magic containment.

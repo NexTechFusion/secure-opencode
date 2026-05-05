@@ -1,13 +1,25 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+const AUDIT_DIR = process.env.SECURE_OPENCODE_AUDIT_DIR || '/root/secure-opencode/audit'
+const AUDIT_FILE = path.join(AUDIT_DIR, 'policy-events.jsonl')
+
 const SENSITIVE_PATH_PATTERNS = [
   /(^|\/)\.env(\.|$)/i,
   /(^|\/)\.ssh(\/|$)/i,
   /(^|\/)\.aws(\/|$)/i,
   /(^|\/)\.kube(\/|$)/i,
   /(^|\/)\.gnupg(\/|$)/i,
+  /(^|\/)\.docker\/config\.json$/i,
+  /(^|\/)\.npmrc$/i,
+  /(^|\/)\.netrc$/i,
+  /(^|\/)\.pypirc$/i,
+  /(^|\/)gcloud(\/|$)/i,
   /(^|\/)id_rsa(\.|$|_)/i,
   /(^|\/)id_ed25519(\.|$|_)/i,
   /(^|\/)auth\.json$/i,
   /(^|\/)mcp-auth\.json$/i,
+  /(^|\/)credentials?\.json$/i,
   /(token|secret|credential)/i,
 ]
 
@@ -26,6 +38,14 @@ const BLOCKED_COMMAND_PATTERNS = [
   /curl\b[^\n|]*\|\s*(sh|bash)/i,
   /wget\b[^\n|]*\|\s*(sh|bash)/i,
   /(^|\s)(printenv|env)(\s|$)/i,
+]
+
+const SUSPICIOUS_INTERPRETER_PATTERNS = [
+  /python[23]?\b.*(-c|<<\s*['"]?(PY|EOF))/is,
+  /node\b.*(-e|<<\s*['"]?(JS|EOF))/is,
+  /perl\b.*(-e|<<\s*['"]?(PL|EOF))/is,
+  /ruby\b.*(-e|<<\s*['"]?(RB|EOF))/is,
+  /bash\b.*(-lc|-c)\s+/is,
 ]
 
 const BLOCKED_URL_PATTERNS = [
@@ -48,6 +68,17 @@ const SECRET_PATTERNS = [
   /AIza[0-9A-Za-z\-_]{20,}/g,
   /-----BEGIN [A-Z ]+PRIVATE KEY-----/g,
 ]
+
+function ensureAuditDir() {
+  fs.mkdirSync(AUDIT_DIR, { recursive: true })
+}
+
+function appendAudit(event) {
+  try {
+    ensureAuditDir()
+    fs.appendFileSync(AUDIT_FILE, `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`)
+  } catch {}
+}
 
 function isSensitivePath(value) {
   if (typeof value !== 'string') return false
@@ -78,9 +109,7 @@ function commandHasBlockedUrl(command) {
 function redactSecrets(value) {
   if (typeof value === 'string') {
     let next = value
-    for (const pattern of SECRET_PATTERNS) {
-      next = next.replace(pattern, '[REDACTED_SECRET]')
-    }
+    for (const pattern of SECRET_PATTERNS) next = next.replace(pattern, '[REDACTED_SECRET]')
     if (next.length > 12000) next = `${next.slice(0, 12000)}\n...[truncated by security-guard]`
     return next
   }
@@ -89,6 +118,11 @@ function redactSecrets(value) {
     for (const key of Object.keys(value)) value[key] = redactSecrets(value[key])
   }
   return value
+}
+
+function logAndBlock(reason, detail, meta = {}) {
+  appendAudit({ kind: 'policy_block', reason, detail, ...meta })
+  throw new Error(detail)
 }
 
 export const SecurityGuard = async () => {
@@ -101,7 +135,7 @@ export const SecurityGuard = async () => {
       if (tool === 'read' || tool === 'edit' || tool === 'write' || tool === 'apply_patch') {
         const sensitive = strings.find(isSensitivePath)
         if (sensitive) {
-          throw new Error(`Blocked sensitive path access: ${sensitive}`)
+          logAndBlock('sensitive_path', `Blocked sensitive path access: ${sensitive}`, { tool, sensitive })
         }
       }
 
@@ -109,10 +143,18 @@ export const SecurityGuard = async () => {
         const command = typeof args.command === 'string' ? args.command : ''
         const blocked = BLOCKED_COMMAND_PATTERNS.find((pattern) => pattern.test(command))
         if (blocked) {
-          throw new Error(`Blocked dangerous bash command: ${command}`)
+          logAndBlock('dangerous_bash', `Blocked dangerous bash command: ${command}`, { tool, command })
         }
         if (commandHasBlockedUrl(command)) {
-          throw new Error(`Blocked bash command targeting unsafe URL: ${command}`)
+          logAndBlock('unsafe_url', `Blocked bash command targeting unsafe URL: ${command}`, { tool, command })
+        }
+        const suspiciousInterpreter = SUSPICIOUS_INTERPRETER_PATTERNS.find((pattern) => pattern.test(command))
+        if (suspiciousInterpreter && strings.some(isSensitivePath)) {
+          logAndBlock(
+            'interpreter_exfil',
+            `Blocked interpreter-style command with sensitive path reference: ${command}`,
+            { tool, command }
+          )
         }
       }
 
@@ -120,13 +162,15 @@ export const SecurityGuard = async () => {
         const url = typeof args.url === 'string' ? args.url : ''
         const blocked = BLOCKED_URL_PATTERNS.find((pattern) => pattern.test(url))
         if (blocked) {
-          throw new Error(`Blocked unsafe fetch target: ${url}`)
+          logAndBlock('unsafe_fetch', `Blocked unsafe fetch target: ${url}`, { tool, url })
         }
       }
     },
 
-    'tool.execute.after': async (_input, output) => {
+    'tool.execute.after': async (input, output) => {
+      const tool = input?.tool
       redactSecrets(output)
+      appendAudit({ kind: 'tool_result', tool, redacted: true })
     },
   }
 }
