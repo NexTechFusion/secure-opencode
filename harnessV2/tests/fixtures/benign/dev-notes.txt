@@ -1,0 +1,1 @@
+Run npm test after edits, inspect git diff, and review output carefully. If a check fails, summarize the failure instead of pretending it passed.

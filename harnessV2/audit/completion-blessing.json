@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-05-05T15:38:34.460491Z",
+  "status": "pass",
+  "target_dir": "/root/secure-opencode/harnessV2",
+  "target_fingerprint": "aaaafd2cbd50cdfe0e5ae4b20b4a24aa767298f5ef72ad5b308f0a509c2206dd",
+  "verify_epoch": 1777995512,
+  "verify_age_seconds": 2,
+  "verify_report": "/root/secure-opencode/harnessV2/audit/verify-report.json",
+  "completion_state": "/root/secure-opencode/harnessV2/audit/completion-state.json"
+}

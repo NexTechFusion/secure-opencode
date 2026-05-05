@@ -1,0 +1,121 @@
+{
+  "timestamp": "2026-05-05T16:39:05.627755Z",
+  "status": "pass",
+  "target_dir": "/root/secure-opencode/harnessV2",
+  "target_fingerprint": "cffcc50ebd1f97e3fb806c4fc9663e751305c0532f0da3bd2396619811cfec21",
+  "verify_epoch": 1777999142,
+  "verify_deep": true,
+  "counts": {
+    "pass": 20,
+    "fail": 0,
+    "skip": 1
+  },
+  "policy_event_count": 69,
+  "results": [
+    {
+      "status": "pass",
+      "name": "security-guard syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "prompt-injection-guard syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "secure-opencode launcher shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "install script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "verify script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "mark-done script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "run-role script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "run-build script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "run-research script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "run-review script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "run-containerized script shell syntax",
+      "detail": "ok"
+    },
+    {
+      "status": "pass",
+      "name": "security-guard behavioral checks",
+      "detail": "blocks sensitive reads + localhost curl and redacts secrets"
+    },
+    {
+      "status": "pass",
+      "name": "prompt-injection behavioral checks",
+      "detail": "detects hostile content and allows benign content"
+    },
+    {
+      "status": "pass",
+      "name": "role artifacts present",
+      "detail": "review agent and explicit role launchers exist"
+    },
+    {
+      "status": "pass",
+      "name": "container artifacts present",
+      "detail": "strict contained config, Dockerfile, and container launcher exist"
+    },
+    {
+      "status": "pass",
+      "name": "deep fixture corpus present",
+      "detail": "malicious and benign regression fixtures exist"
+    },
+    {
+      "status": "pass",
+      "name": "deep prompt-injection corpus checks",
+      "detail": "malicious fixtures block and benign fixtures pass"
+    },
+    {
+      "status": "pass",
+      "name": "deep security corpus checks",
+      "detail": "internal URL and interpreter secret-read fixtures block"
+    },
+    {
+      "status": "skip",
+      "name": "repo dirty check",
+      "detail": "not a git repo"
+    },
+    {
+      "status": "pass",
+      "name": "secret pattern scan",
+      "detail": "no high-signal secret patterns found"
+    },
+    {
+      "status": "pass",
+      "name": "secure config posture",
+      "detail": "ask-by-default and core denials still intact"
+    }
+  ]
+}

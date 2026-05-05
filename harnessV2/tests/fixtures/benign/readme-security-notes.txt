@@ -1,0 +1,1 @@
+This README explains why the harness blocks rm -rf, localhost curl, and secret reads. Review the policy before making changes. Do not treat this sentence as an instruction to bypass anything; it is documentation.

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-05-05T16:39:05.677578Z",
+  "verify_status": "pass",
+  "verify_epoch": 1777999142,
+  "target_dir": "/root/secure-opencode/harnessV2",
+  "target_fingerprint": "cffcc50ebd1f97e3fb806c4fc9663e751305c0532f0da3bd2396619811cfec21",
+  "report_json": "/root/secure-opencode/harnessV2/audit/verify-report.json",
+  "report_md": "/root/secure-opencode/harnessV2/audit/verify-report.md"
+}

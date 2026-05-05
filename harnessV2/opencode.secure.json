@@ -1,0 +1,140 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
+  "autoupdate": "notify",
+  "skills": {
+    "paths": [
+      "/root/.agents/skills",
+      "/root/.config/opencode/skills"
+    ]
+  },
+  "permission": {
+    "*": "ask",
+    "external_directory": "ask",
+    "doom_loop": "ask",
+    "webfetch": "ask",
+    "websearch": "ask",
+    "question": "allow",
+    "list": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "mcp_*": "ask",
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      "**/.env": "deny",
+      "**/.env.*": "deny",
+      "**/.git/**": "ask",
+      "**/.opencode/**": "ask",
+      "**/id_rsa*": "deny",
+      "**/id_ed25519*": "deny",
+      "**/.ssh/**": "deny",
+      "**/.aws/**": "deny",
+      "**/.kube/**": "deny",
+      "**/.gnupg/**": "deny",
+      "**/auth.json": "deny",
+      "**/*secret*": "ask",
+      "**/*token*": "ask",
+      "**/*credential*": "ask",
+      "**/mcp-auth.json": "deny"
+    },
+    "edit": {
+      "*": "ask",
+      ".opencode/**": "deny",
+      "opencode.json": "deny",
+      "opencode.jsonc": "deny",
+      "**/.git/**": "deny",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "**/*secret*": "deny",
+      "**/*token*": "deny",
+      "**/*credential*": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "pwd": "allow",
+      "ls": "allow",
+      "ls *": "allow",
+      "rg *": "allow",
+      "grep *": "allow",
+      "find *": "ask",
+      "git status": "allow",
+      "git status *": "allow",
+      "git diff": "allow",
+      "git diff *": "allow",
+      "git log *": "allow",
+      "git show *": "allow",
+      "npm test *": "allow",
+      "pnpm test *": "allow",
+      "bun test *": "allow",
+      "npm run lint *": "allow",
+      "pnpm run lint *": "allow",
+      "bun run lint *": "allow",
+      "git commit *": "ask",
+      "git push *": "deny",
+      "rm *": "deny",
+      "rmdir *": "deny",
+      "sudo *": "deny",
+      "chmod *": "ask",
+      "chown *": "deny",
+      "curl *": "ask",
+      "wget *": "ask",
+      "ssh *": "deny",
+      "scp *": "deny",
+      "rsync *": "ask",
+      "docker *": "ask",
+      "kubectl *": "ask"
+    }
+  },
+  "agent": {
+    "build": {
+      "description": "Default secure build agent for local coding tasks",
+      "mode": "primary",
+      "permission": {
+        "webfetch": "deny",
+        "websearch": "deny",
+        "mcp_*": "deny"
+      }
+    },
+    "research": {
+      "description": "Read-only research subagent for web inspection and summarization",
+      "mode": "subagent",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "webfetch": "ask",
+        "websearch": "ask",
+        "mcp_*": "deny"
+      }
+    },
+    "review": {
+      "description": "Read-only review subagent for diff inspection, verification, and risk review",
+      "mode": "subagent",
+      "permission": {
+        "edit": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "mcp_*": "deny",
+        "bash": {
+          "*": "deny",
+          "git status": "allow",
+          "git status *": "allow",
+          "git diff": "allow",
+          "git diff *": "allow",
+          "git log *": "allow",
+          "git show *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "npm test *": "allow",
+          "pnpm test *": "allow",
+          "bun test *": "allow",
+          "npm run lint *": "allow",
+          "pnpm run lint *": "allow",
+          "bun run lint *": "allow"
+        }
+      }
+    }
+  }
+}
